@@ -86,7 +86,7 @@ async function matchday(db) {
   if (!resuming) {
     if (MODE === 'now' || MODE === 'fast') {
       const now = nowMs();
-      sched.lockAt = now; sched.kickoffAt = now + 120000;
+      sched.lockAt = now; sched.kickoffAt = now + 1000 * +(process.env.KICKOFF_IN || 120);
       await db.patch({ 'schedule/lockAt': sched.lockAt, 'schedule/kickoffAt': sched.kickoffAt });
       log('Test run: lineups locked now, kickoff in two minutes.');
     } else {

@@ -122,7 +122,7 @@ ok(md.status === 0, 'match day job runs (fast)');
 const live = await get('live', A);
 ok(live && live.h.status === 'done', 'the broadcast finished');
 const fid = Object.keys(live.h.fx).find(f => live.h.fx[f].h === cA || live.h.fx[f].a === cA);
-ok(fid && live.ln[fid] && live.ln[fid].length > 100, `A's match had commentary (${fid && live.ln[fid] ? live.ln[fid].length : 0} lines)`);
+ok(fid && live.ln[fid] && Object.keys(live.ln[fid]).length > 100, `A's match had commentary (${fid && live.ln[fid] ? Object.keys(live.ln[fid]).length : 0} lines)`);
 const s2 = await get('schedule', A);
 ok(s2.idx === 1 && !s2.busy, 'the schedule moved on and is no longer busy');
 const res = await get(`results/s1/${fid}`, A);

@@ -96,7 +96,7 @@ export function buildBroadcast(state, day) {
       if (e.k === 'goal') { if (e.side === 0) hs++; else as++; }
       const ph = e.k === 'ft' ? 'FT' : PH[e.p];
       const line = [sec, e.c, e.t, e.k, e.side ?? -1, e.key ? 1 : 0, e.snd || ''];
-      timeline.push({ at: K + sec * 1000, path: `live/ln/${m.fid}/${String(n++).padStart(4, '0')}`, value: line });
+      timeline.push({ at: K + sec * 1000, path: `live/ln/${m.fid}/l${String(n++).padStart(4, '0')}`, value: line });
       const last = snaps[snaps.length - 1];
       if (!last || last[1] !== hs || last[2] !== as || last[4] !== ph || e.k === 'ko' || e.k === 'ko2') {
         const pens = e.k === 'shootout' ? (e.t.match(/(\d+), [^0-9]+ (\d+)\.$/) || []).slice(1).map(Number) : null;
@@ -113,7 +113,7 @@ export function buildBroadcast(state, day) {
     const group = day.matches.filter(x => x.fid !== m.fid && x.comp === m.comp && (m.comp !== 'L' || x.lid === m.lid));
     const els = group.map(x => { const [h, a, c, ph] = scoreOf(x.fid, htSec + 300); return `${state.clubs[x.h].name} ${h}, ${state.clubs[x.a].name} ${a}${ph === 'HT' ? ' at half-time' : ph === '1H' || ph === '2H' ? ` (${c})` : ''}`; });
     let n = m.res.events.length;
-    const push = (sec, text, k) => timeline.push({ at: K + sec * 1000, path: `live/ln/${m.fid}/${String(n++).padStart(4, '0')}`, value: [sec, 'HT', text, k, -1, 0, ''] });
+    const push = (sec, text, k) => timeline.push({ at: K + sec * 1000, path: `live/ln/${m.fid}/l${String(n++).padStart(4, '0')}`, value: [sec, 'HT', text, k, -1, 0, ''] });
     if (els.length) push(htSec + 300, `Around the grounds: ${els.slice(0, 7).join('; ')}${els.length > 7 ? `; and ${els.length - 7} more` : ''}.`, 'htshow');
     if (m.comp === 'L' && state.tables[m.lid]) {
       const t = JSON.parse(JSON.stringify(state.tables[m.lid]));

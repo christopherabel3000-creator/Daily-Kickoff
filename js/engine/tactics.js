@@ -165,11 +165,12 @@ export function effectivePlan(plan, players, { rotate = false } = {}) {
   const f = FORMATIONS[plan && plan.f] ? plan.f : '4-4-2';
   const slots = FORMATIONS[f];
   const ok = id => id && byId[id] && !unavailable(byId[id]);
-  let xi = (plan && Array.isArray(plan.xi) ? plan.xi.slice(0, 11) : []).map(id => (ok(id) ? id : null));
+  const rawXi = plan && plan.xi ? (Array.isArray(plan.xi) ? plan.xi : Array.from({ length: 11 }, (_, i) => plan.xi[i] ?? null)) : [];
+  let xi = rawXi.slice(0, 11).map(id => (ok(id) ? id : null));
   while (xi.length < 11) xi.push(null);
   const seen = new Set();
   xi = xi.map(id => (id && !seen.has(id) ? (seen.add(id), id) : null));
-  let bench = (plan && Array.isArray(plan.bench) ? plan.bench : []).filter(id => ok(id) && !seen.has(id)).slice(0, 7);
+  let bench = (plan && plan.bench ? Object.values(plan.bench) : []).filter(id => ok(id) && !seen.has(id)).slice(0, 7);
   const swapped = [];
   for (let i = 0; i < 11; i++) {
     if (xi[i]) continue;
@@ -201,6 +202,7 @@ export function effectivePlan(plan, players, { rotate = false } = {}) {
 const clampInt = (v, a, b, d) => (Number.isInteger(v) && v >= a && v <= b ? v : d);
 
 export function cleanOrders(list, byId = null) {
+  if (list && !Array.isArray(list) && typeof list === 'object') list = Object.values(list);
   if (!Array.isArray(list)) return [];
   return list.slice(0, MAX_ORDERS).filter(o => o && typeof o === 'object').map(o => {
     const w = o.w || {}, d = o.d || {};

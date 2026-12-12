@@ -270,14 +270,15 @@ export function startFakeFirebase({ port = 0, rulesPath = new URL('../database.r
     try { data = body ? JSON.parse(body) : null; } catch { return json(400, { error: 'Invalid data' }); }
     if (req.headers['if-match'] && req.headers['if-match'] !== etag(getAt(tree, path))) return json(412, out(clone(getAt(tree, path))), { ETag: etag(getAt(tree, path)) });
     let updates;
-    if (req.method === 'PUT') updates = { [path]: data };
-    else if (req.method === 'PATCH') { updates = {}; for (const [k, v] of Object.entries(data || {})) updates[[path, k].filter(Boolean).join('/')] = v; }
-    else if (req.method === 'DELETE') updates = { [path]: null };
-    else if (req.method === 'POST') { const k = `-N${now.toString(36)}${Math.random().toString(36).slice(2, 8)}`; updates = { [[path, k].filter(Boolean).join('/')]: data }; }
+    const method = req.method === 'POST' && u.searchParams.get('x-http-method-override') ? u.searchParams.get('x-http-method-override').toUpperCase() : req.method;
+    if (method === 'PUT') updates = { [path]: data };
+    else if (method === 'PATCH') { updates = {}; for (const [k, v] of Object.entries(data || {})) updates[[path, k].filter(Boolean).join('/')] = v; }
+    else if (method === 'DELETE') updates = { [path]: null };
+    else if (method === 'POST') { const k = `-N${now.toString(36)}${Math.random().toString(36).slice(2, 8)}`; updates = { [[path, k].filter(Boolean).join('/')]: data }; }
     const r = applyUpdates(updates, auth, admin);
     if (!r.ok) return json(401, { error: `Permission denied: ${r.why}` });
     if (u.searchParams.get('print') === 'silent') { res.writeHead(204); return res.end(); }
-    return json(200, req.method === 'PATCH' ? data : req.method === 'DELETE' ? null : out(clone(getAt(tree, path))));
+    return json(200, method === 'PATCH' ? data : method === 'DELETE' ? null : out(clone(getAt(tree, path))));
   });
   function etag(v) { let h = 0; const s = JSON.stringify(v ?? null); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return `"${(h >>> 0).toString(16)}"`; }
 
