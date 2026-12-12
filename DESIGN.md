@@ -152,3 +152,58 @@ Goal: run the game **without paying anything** to start.
 ## 17. Open decisions
 
 - None right now.
+
+## 18. Implementation notes (December 12, 2026)
+
+Details decided while building, all easy to change. The design above still stands.
+
+### World and calendar
+- The country is called **Arland** (a placeholder name). Money is in dollars.
+- The pyramid branches: the Premier Division at the top, then two First Divisions (North and South). Every league can have up to two leagues below it. Two clubs go up from each league below; a league relegates two clubs into each league under it (so the Premier Division relegates four).
+- New leagues open at the start of a season, at the bottom, when the lowest division has six or fewer clubs without a manager (or someone is on the waiting list). A new manager takes a computer-run club in the lowest division that has one free.
+- Season 1 starts straight away with league match day 1. Later seasons start with 3 preseason days (friendlies only), then 30 league days and the cup days. Cup rounds are spread evenly, with the final shortly before the last league day.
+- The cup draw for the next round is made after each round's final whistle. First-round byes go to the top-ranked clubs (by division, then last season's finishing place).
+
+### Match day
+- The match day job starts at 3:50 or 4:50 PM Eastern (depending on daylight saving) and waits for 5:30. Backups start an hour and an hour and a half later. A broadcast cut off by a failure resumes exactly where it left off, because a match day's simulation is fully determined by its locked lineups.
+- If a match day is missed entirely, it moves to the next evening; nothing is lost.
+- Pre-match commentary starts about three minutes before kickoff. Each match has its own stoppage time, so they finish a few minutes apart. Half-time has statistics, a pundit, the scores elsewhere at that moment, and the table as it stands. The live page also reads out goals elsewhere in the same competition.
+- Five substitutes from a bench of seven, in up to three stoppages plus half-time (one more of each in extra time). If a player is injured and no order covers it, the assistant brings on the best substitute (managers can switch this off).
+- A manager can let the assistant pick a rested eleven each day (keeping their formation, approach and orders). Otherwise the last lineup is used, with injured or suspended players swapped out.
+- New clubs start with five standard orders (tired-player substitutions at 60, 70 and 80 minutes, push forward if losing from 75, hold the lead if winning from 80). Computer clubs use the same orders, so they never react live either.
+- Cards: five yellows mean a one-match ban; a second yellow one match; a straight red three. Bans count down with each competitive match.
+
+### Players, training and youth
+- Attributes and position ratings work as in Ninety Minutes (1 to 100). Every club starts with an equal best eleven, rated about 45.
+- One season counts as one year: players age at the end of each season. Growth toward hidden potential happens a little every day, faster for young players and with better coaches and a better training ground.
+- Players lose about a third of their fitness in a full match and recover roughly 20 to 30 points a night, so rotation matters with a match every day.
+- Potential is hidden. Your own players and prospects show a scout's estimate (a range that narrows with a better scout). For other players, ask your scout for a report (a few each day, more with a better scout).
+- Each season the academy takes in 2 to 7 prospects aged 15 or 16. They can sign professional contracts from 16; anyone unsigned at 19 leaves.
+
+### Market
+- Bids must beat the last by 5 percent and at least $1,000. Each bid adds 10 minutes. The winner pays when the auction is settled (within 15 minutes of the end); if the winner can no longer pay, the player goes to the previous bidder.
+- Anti-collusion: nothing changes hands for less than half the player's value (auction starting prices, offers and trades), players who joined in the last 7 days can't be sold, and deals between clubs whose managers have used the same device are blocked.
+- Computer clubs bid only on players they need, only in the last day of an auction, never above 115 percent of value, and never hold more than 26 players. They sell surplus players near their value.
+- Free agents: unattached players ask a weekly wage; if several clubs offer, the best wage wins. Unsigned free agents disappear after 12 days, and the pool is topped up daily.
+- Squads must stay between 16 and 30 players. If a squad ever drops below 16, academy players and then trialists are signed automatically.
+
+### Money and building
+- Every club starts with $500,000, a 5,000-seat stadium and facilities at level 3 of 20. Income: ticket sales (crowds follow the division, form, reputation and ticket price), daily sponsor and TV money by division, prize money at the end of the season, cup prize money each round, and transfer fees.
+- Stadium expansions: 500, 1,000, 2,000 or 5,000 seats, taking 3 to 14 days. Facility upgrades take a few days and cost more at each level.
+- More than $250,000 in debt brings a transfer ban (selling is still allowed) until the balance is back above zero.
+
+### Computer managers and inactivity
+- 7 days without visiting: the computer picks the team and runs training. 28 days: the club is opened up for a new manager. Deleting an account hands the club back at once.
+
+### Friendlies
+- Only between clubs with managers. Instant friendlies are played within 15 minutes with full commentary to replay; live ones are played at 6:00 PM on the next day both clubs are free (preseason days, or cup days when neither is playing). Friendlies cause no injuries, suspensions or tiredness and don't count for anything.
+
+### Technical
+- Firebase Realtime Database on the free plan (100 simultaneous connections, 10 GB downloaded a month). The app reads with short requests and only keeps a connection open while someone listens to a live match, so 100 simultaneous listeners is the practical ceiling.
+- The club business job (every 15 minutes) carries out requests that need money or checks: building, staff, contracts, releases, signings, scouting, settling auctions, accepted offers and instant friendlies. Managers write lineups, training, ticket prices, bids, listings, offers and friendly invitations directly, checked by the database rules.
+- Reminders before the lock and at kickoff work in the browser while the game is open; when the iPhone app is built they become on-device notifications. They never include a score.
+- Names are checked for rude words; the server resets a club name that slips through.
+
+### Still to decide
+- The country's name (Arland), and whether money should be dollars.
+- Whether to keep the offline practice world in the released app (it is useful for trying the game and for App Store review).
