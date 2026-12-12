@@ -1,0 +1,10 @@
+{
+  "name": "daily-kickoff",
+  "private": true,
+  "type": "module",
+  "description": "Daily Kickoff: an online soccer management game in one shared world that moves on a real clock.",
+  "scripts": {
+    "test": "node test/run-all.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
