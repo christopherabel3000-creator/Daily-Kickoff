@@ -15,7 +15,7 @@ Core principle: **no manager is ever at a disadvantage for not being online at a
 
 ## 3. The world
 
-- One shared world, starting with one fictional country and a small pyramid (for example a 14-club top division with two 14-club leagues below it).
+- One shared world, starting with one fictional country and a small pyramid: a 16-club top division with two 16-club leagues below it (48 clubs). All leagues have 16 clubs.
 - New leagues open at the bottom as more players join.
 - Fictional club names; managers can rename their club and choose its colors when they take over.
 - A new manager takes over a computer-run club in the lowest division.
@@ -23,8 +23,10 @@ Core principle: **no manager is ever at a disadvantage for not being online at a
 ## 4. Calendar
 
 - **One match per day**, kicking off at **6:00 PM Eastern** (this may change in the future).
-- Mostly league matches, with national cup rounds on some days. League matches that clash with a cup match are always postponed.
-- A 14-club league plays 26 match days, so a season runs about five weeks including a short off-season (awards, contract renewals, promotion and relegation, youth intake).
+- **16-club leagues, 30 league match days per season** (each club plays every other club home and away).
+- **Cup matches have their own days.** A match day is either a league day or a cup day for the whole world, never both, so no club ever has a league and a cup match on the same day and nothing ever needs postponing.
+- Cup days are spread through the season. A season is the 30 league days plus the cup days (for example 6 rounds for a world of 33–64 clubs, growing by one round each time the number of clubs doubles), plus a short off-season (awards, contract renewals, promotion and relegation, youth intake): about five and a half to six weeks.
+- Clubs knocked out of the cup simply have no match on later cup days.
 - Kickoff stays at 6:00 PM Eastern all year, through daylight saving time changes.
 
 ## 5. Match day
@@ -59,6 +61,7 @@ Pre-match orders are the only way to influence a match once it starts. There is 
 - Push notifications never contain a score (for example "Kickoff in 30 minutes" or "Your match is live").
 
 ### After the match
+- No spoiler protection after the final whistle: results, the table and the news are shown normally to everyone.
 - Full match replay from the start at any time, with all commentary, plus the readable log.
 - Player ratings, stats (goals, assists, expected goals, expected assists) and a league roundup.
 
@@ -103,7 +106,7 @@ Pre-match orders are the only way to influence a match once it starts. There is 
 ## 12. Competitions
 
 - League with promotion and relegation.
-- National cup open to every club, with knockout rounds on cup days.
+- National cup open to every club, single-match knockout rounds played only on dedicated cup days. When the number of clubs isn't a power of two, the highest-ranked clubs get byes in the first round.
 - Later: a continental-style competition once the world has several countries.
 
 ## 13. Social
@@ -148,4 +151,4 @@ Goal: run the game **without paying anything** to start.
 
 ## 17. Open decisions
 
-- After a match ends, should the app protect managers who haven't listened yet (for example asking "listen from the start or see the result?" before showing the table or news)?
+- None right now.
