@@ -1,6 +1,6 @@
 // Runs the world for several seasons with the real server logic and checks it stays healthy.
 import { createWorld, sortTable, arr } from '../js/engine/world.js';
-import { simulateDay, applyMatchday, dailyUpdate, tick, buildBroadcast } from '../js/engine/server.js';
+import { simulateDay, applyMatchday, dailyUpdate, tick, buildBroadcast, applyAiBids } from '../js/engine/server.js';
 import { money } from '../js/engine/players.js';
 import { DAY } from '../js/engine/time.js';
 
@@ -27,7 +27,8 @@ while (state.meta.season <= SEASONS) {
   now = b.end + 120000;
   const out = applyMatchday(state, day, now);
   state.managers.u1.seen = now; state.managers.u2.seen = now;
-  dailyUpdate(state, now, out.played);
+  const du = dailyUpdate(state, now, out.played);
+  applyAiBids(state, du.bids, now);
   // Some activity for the human clubs: queue a few requests now and then.
   if (days % 9 === 3) {
     const sq = Object.values(state.squads[cids[20]]);

@@ -1,0 +1,51 @@
+# The daily match day. GitHub's clock is UTC, so this starts in time for 5:30 PM Eastern in both
+# winter (EST) and summer (EDT); the script itself waits for the exact Eastern time. Two later runs
+# are backups: they wait behind a running job, then find the day already done (or resume a broadcast
+# that was cut off). "Run workflow" in the Actions tab also works: auto does whatever is due, now plays
+# the next match day straight away at real speed, fast plays it 60 times quicker for testing.
+name: Match day
+on:
+  schedule:
+    - cron: '50 20 * * *'
+    - cron: '50 21 * * *'
+    - cron: '20 22 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'auto = whatever is due; now = play the next match day now; fast = the same, 60 times quicker (testing only)'
+        type: choice
+        options: [auto, now, fast]
+        default: auto
+concurrency:
+  group: matchday
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  matchday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play the match day
+        run: node server/run.mjs matchday
+        env:
+          MODE: ${{ inputs.mode || 'auto' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DB_URL: ${{ vars.FIREBASE_DB_URL }}
+      - name: Keep the schedule alive
+        # GitHub pauses scheduled jobs in repositories with no commits for 60 days.
+        if: always()
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 50 * 86400 )) ]; then
+            date -u > .github/keepalive.txt
+            git config user.name "Daily Kickoff"
+            git config user.email "actions@users.noreply.github.com"
+            git add .github/keepalive.txt
+            git commit -m "Keep scheduled jobs running"
+            git push
+          fi

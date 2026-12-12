@@ -254,7 +254,7 @@ export function promoteYouth(state, cid, pid, now) {
   if (Object.keys(state.squads[cid]).length >= ECON.squadMax) return `The squad is full (${ECON.squadMax} players).`;
   delete state.youth[cid][pid];
   delete p.yth;
-  p.club = cid; p.jd = now; p.st = newStats();
+  p.club = cid; p.st = newStats();
   p.con = { w: wageFor(p), e: state.meta.season + 3 };
   state.squads[cid][pid] = p;
   return null;

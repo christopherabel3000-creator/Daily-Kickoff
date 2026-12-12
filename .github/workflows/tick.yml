@@ -1,0 +1,25 @@
+# Every 15 minutes: carries out managers' requests (building, staff, contracts, signings, scouting),
+# closes auctions that have ended, completes accepted offers and trades, and plays instant friendlies.
+# It does nothing while a match day is being played.
+name: Club business
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: tick
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Process requests, auctions and offers
+        run: node server/run.mjs tick
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DB_URL: ${{ vars.FIREBASE_DB_URL }}

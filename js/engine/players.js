@@ -147,7 +147,7 @@ export function makePlayer(id, { quality, code, age, cid = null, now = 0, season
   const pos2 = pos !== 'GK' && chance(0.45) ? pick(SECOND[pos]) : null;
   const p = {
     id, f: pick(FIRST), l: pick(LAST), pos, foot, age, a: makeAttributes(pos, ovr, age), ovr: 0,
-    cond: 100, mor: 65, form: [], inj: null, sus: 0, yc: 0, con: null, val: 0, st: newStats(), car: { apps: 0, g: 0 }, club: cid, jd: now,
+    cond: 100, mor: 65, form: [], inj: null, sus: 0, yc: 0, con: null, val: 0, st: newStats(), car: { apps: 0, g: 0 }, club: cid,
   };
   if (pos2) p.pos2 = pos2;
   p.ovr = Math.round(roleScore(p, pos));

@@ -30,6 +30,7 @@ export function createWorld({ seed: s = 20261212, now = Date.now() } = {}) {
   addLeague(state, 2, 1, top, used, now);
   state.meta.towns = [...used];
   startSeason(state, 1, 0, now);
+  refreshOpenClubs(state);
   return state;
 }
 

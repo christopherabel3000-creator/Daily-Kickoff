@@ -1,0 +1,30 @@
+# One-off jobs, from "Run workflow" in the Actions tab.
+#   create: builds the world in the database (refuses if one exists, unless confirm is RESET)
+#   status: prints the season, day and next lineup lock
+name: World admin
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'What to do'
+        type: choice
+        options: [status, create]
+        default: status
+      confirm:
+        description: 'Type RESET to wipe an existing world and start again (create only)'
+        required: false
+        default: ''
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node server/run.mjs ${{ inputs.job }}
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DB_URL: ${{ vars.FIREBASE_DB_URL }}

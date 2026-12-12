@@ -1,0 +1,140 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "meta": { ".read": "auth != null" },
+    "calendar": { ".read": "auth != null" },
+    "schedule": { ".read": "auth != null" },
+    "leagues": { ".read": "auth != null" },
+    "tables": { ".read": "auth != null" },
+    "fixtures": { ".read": "auth != null" },
+    "cup": { ".read": "auth != null" },
+    "results": { ".read": "auth != null" },
+    "replays": { ".read": "auth != null" },
+    "live": { ".read": "auth != null" },
+    "news": { ".read": "auth != null" },
+    "hall": { ".read": "auth != null" },
+    "awards": { ".read": "auth != null" },
+    "squads": { ".read": "auth != null" },
+    "clubs": {
+      ".read": "auth != null",
+      "$cid": {
+        "mgr": {
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid && root.child('clubs').child($cid).child('open').val() === true && !root.child('managers').child(auth.uid).child('cid').exists() && newData.parent().parent().parent().child('managers').child(auth.uid).child('cid').val() === $cid && newData.parent().child('takenAt').val() === now"
+        },
+        "takenAt": {
+          ".write": "auth != null && !data.exists() && newData.val() === now && newData.parent().child('mgr').val() === auth.uid && !root.child('clubs').child($cid).child('mgr').exists()"
+        },
+        "mgrName": {
+          ".write": "auth != null && (root.child('clubs').child($cid).child('mgr').val() === auth.uid || newData.parent().child('mgr').val() === auth.uid)",
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+        },
+        "name": {
+          ".write": "auth != null && (root.child('clubs').child($cid).child('mgr').val() === auth.uid || newData.parent().child('mgr').val() === auth.uid) && now < newData.parent().child('takenAt').val() + 604800000",
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 28"
+        },
+        "short": {
+          ".write": "auth != null && (root.child('clubs').child($cid).child('mgr').val() === auth.uid || newData.parent().child('mgr').val() === auth.uid) && now < newData.parent().child('takenAt').val() + 604800000",
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 12"
+        },
+        "colors": {
+          ".write": "auth != null && (root.child('clubs').child($cid).child('mgr').val() === auth.uid || newData.parent().child('mgr').val() === auth.uid) && now < newData.parent().child('takenAt').val() + 604800000",
+          ".validate": "newData.hasChildren(['0', '1']) && newData.child('0').isString() && newData.child('1').isString() && newData.child('0').val().length < 20 && newData.child('1').val().length < 20"
+        }
+      }
+    },
+    "managers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "name": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+        },
+        "cid": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.isString() && newData.parent().parent().parent().child('clubs').child(newData.val()).child('mgr').val() === auth.uid"
+        },
+        "joined": { ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === now" },
+        "seen": { ".write": "auth != null && auth.uid === $uid && newData.val() === now" },
+        "wait": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isBoolean()" },
+        "left": { ".write": "auth != null && auth.uid === $uid && !newData.exists()" },
+        "devs": {
+          "$dev": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true && $dev.length >= 8 && $dev.length <= 40"
+          }
+        }
+      }
+    },
+    "youth": {
+      "$cid": { ".read": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid" }
+    },
+    "private": {
+      "$cid": {
+        ".read": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid",
+        "ticket": {
+          ".write": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid",
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 200"
+        },
+        "train": {
+          ".write": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid",
+          ".validate": "newData.hasChildren(['g', 'tac']) && newData.child('tac').isNumber() && newData.child('tac').val() >= 0 && newData.child('tac').val() <= 50"
+        },
+        "set": {
+          ".write": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid"
+        },
+        "inbox": {
+          "$m": { ".write": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid && !newData.exists()" }
+        }
+      }
+    },
+    "plans": {
+      "$cid": {
+        ".read": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid",
+        ".write": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid && now < root.child('schedule').child('lockAt').val()",
+        ".validate": "!newData.exists() || (newData.hasChildren(['f', 'xi']) && newData.child('f').isString())"
+      }
+    },
+    "actions": {
+      "$cid": {
+        ".read": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid",
+        "$aid": {
+          ".write": "auth != null && root.child('clubs').child($cid).child('mgr').val() === auth.uid && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['t', 'at']) && newData.child('at').val() === now && newData.child('t').isString() && newData.child('t').val().length <= 12 && $aid.length <= 40"
+        }
+      }
+    },
+    "market": {
+      ".read": "auth != null",
+      "list": {
+        "$lid": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && root.child('clubs').child(newData.child('seller').val()).child('mgr').val() === auth.uid && root.child('squads').child(newData.child('seller').val()).child(newData.child('pid').val()).exists() && newData.child('at').val() === now && newData.child('bid').val() === 0 && newData.child('n').val() === 0 && !newData.child('bidder').exists() && newData.child('start').val() >= root.child('squads').child(newData.child('seller').val()).child(newData.child('pid').val()).child('val').val() * 0.5 && (!root.child('squads').child(newData.child('seller').val()).child(newData.child('pid').val()).child('jd').exists() || root.child('squads').child(newData.child('seller').val()).child(newData.child('pid').val()).child('jd').val() < now - 604800000) && newData.parent().parent().child('byp').child(newData.child('pid').val()).val() === $lid) || (data.exists() && newData.exists() && root.child('clubs').child(newData.child('bidder').val()).child('mgr').val() === auth.uid && newData.child('bidder').val() !== data.child('seller').val() && newData.child('bidder').val() !== data.child('bidder').val() && now < data.child('at').val() + 172800000 + data.child('n').val() * 600000 && newData.child('n').val() === data.child('n').val() + 1 && ((data.child('bid').val() === 0 && newData.child('bid').val() >= data.child('start').val()) || (data.child('bid').val() > 0 && newData.child('bid').val() >= data.child('bid').val() * 1.05 && newData.child('bid').val() >= data.child('bid').val() + 1000)) && newData.child('bid').val() <= root.child('private').child(newData.child('bidder').val()).child('bal').val() && root.child('private').child(newData.child('bidder').val()).child('ban').val() !== 1 && newData.child('pid').val() === data.child('pid').val() && newData.child('seller').val() === data.child('seller').val() && newData.child('start').val() === data.child('start').val() && newData.child('at').val() === data.child('at').val() && ((data.child('bidder').exists() && newData.child('prev').child('c').val() === data.child('bidder').val() && newData.child('prev').child('b').val() === data.child('bid').val()) || (!data.child('bidder').exists() && !newData.child('prev').exists()))) || (data.exists() && !newData.exists() && root.child('clubs').child(data.child('seller').val()).child('mgr').val() === auth.uid && !data.child('bidder').exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['pid', 'seller', 'start', 'bid', 'n', 'at']) && newData.child('bid').isNumber() && newData.child('start').isNumber())"
+        }
+      },
+      "byp": {
+        "$pid": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && newData.parent().parent().child('list').child(newData.val()).child('pid').val() === $pid && root.child('clubs').child(newData.parent().parent().child('list').child(newData.val()).child('seller').val()).child('mgr').val() === auth.uid) || (data.exists() && !newData.exists() && !newData.parent().parent().child('list').child(data.val()).exists() && root.child('clubs').child(root.child('market').child('list').child(data.val()).child('seller').val()).child('mgr').val() === auth.uid))"
+        }
+      }
+    },
+    "offers": {
+      ".read": "auth != null",
+      "$oid": {
+        ".write": "auth != null && !data.exists() && newData.exists() && root.child('clubs').child(newData.child('from').val()).child('mgr').val() === auth.uid && newData.child('st').val() === 'open' && newData.child('at').val() === now && newData.child('from').val() !== newData.child('to').val() && root.child('squads').child(newData.child('to').val()).child(newData.child('pid').val()).exists() && newData.child('amt').isNumber() && newData.child('amt').val() >= 0 && root.child('private').child(newData.child('from').val()).child('ban').val() !== 1",
+        "st": {
+          ".write": "auth != null && data.val() === 'open' && ((root.child('clubs').child(data.parent().child('to').val()).child('mgr').val() === auth.uid && (newData.val() === 'accepted' || newData.val() === 'rejected')) || (root.child('clubs').child(data.parent().child('from').val()).child('mgr').val() === auth.uid && newData.val() === 'withdrawn'))"
+        }
+      }
+    },
+    "friendlies": {
+      ".read": "auth != null",
+      "$fid": {
+        ".write": "auth != null && !data.exists() && newData.exists() && root.child('clubs').child(newData.child('from').val()).child('mgr').val() === auth.uid && root.child('clubs').child(newData.child('to').val()).child('mgr').exists() && newData.child('from').val() !== newData.child('to').val() && newData.child('st').val() === 'pending' && newData.child('at').val() === now && (newData.child('mode').val() === 'instant' || newData.child('mode').val() === 'live')",
+        "st": {
+          ".write": "auth != null && data.val() === 'pending' && ((root.child('clubs').child(data.parent().child('to').val()).child('mgr').val() === auth.uid && (newData.val() === 'accepted' || newData.val() === 'declined')) || (root.child('clubs').child(data.parent().child('from').val()).child('mgr').val() === auth.uid && newData.val() === 'cancelled'))"
+        }
+      }
+    }
+  }
+}

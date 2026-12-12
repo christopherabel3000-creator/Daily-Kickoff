@@ -266,8 +266,9 @@ export function dailyUpdate(state, now, played = {}) {
     else if (daysLeft === 10 || daysLeft === 3) contractWarning(state, cid, now);
     ensureSquad(state, cid, now, newId);
   }
+  // Computer bids are returned, not applied: the caller places them so a manager's bid made at the same
+  // moment is never overwritten (the server uses a conditional write).
   const bids = aiMarket(state, now);
-  for (const b of bids) if (!canBid(state, b.cid, b.lid, b.amount, now)) applyBid(state, b.cid, b.lid, b.amount);
   topUpFreeAgents(state, now, newId);
   // On to the next day.
   const days = state.calendar.days;
@@ -394,6 +395,7 @@ export function tick(state, now, actions = []) {
   settleListings(state, now);
   processOffers(state, now);
   friendlies(state, now, replays);
+  refreshOpenClubs(state);
   return { done, replays };
 }
 
@@ -466,5 +468,8 @@ export function freeDayFor(state, a, b) {
 }
 
 // Clubs a manager may take over right now.
+export function applyAiBids(state, bids, now) {
+  for (const b of bids) if (!canBid(state, b.cid, b.lid, b.amount, now)) applyBid(state, b.cid, b.lid, b.amount);
+}
 export function openClubs(state) { return Object.keys(state.clubs).filter(c => state.clubs[c].open && !state.clubs[c].mgr); }
 export { lowestTier };
