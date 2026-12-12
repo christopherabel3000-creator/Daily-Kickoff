@@ -280,6 +280,7 @@ async function poll() {
       app.liveH = liveH;
       lastStatus = s;
       if (liveH && liveH.status === 'live' && app.view !== 'match') notice('<p>Kickoff! Your match is live. <button type="button" data-go="match">Listen on the Match page</button></p>');
+      if (liveH && (liveH.status === 'pre' || (liveH.status === 'live' && (!was || was.status !== 'live'))) && (app.view === 'home' || (app.view === 'match' && !app.arg && !document.getElementById('lv-log')))) await app.rerender();
       if (liveH && liveH.status === 'done' && was && was.status !== 'done') {
         notice('');
         app.invalidate('');

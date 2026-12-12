@@ -18,6 +18,7 @@ function lineItem(l, isNew) {
 export default {
   async render(app, arg) {
     await app.loadCore();
+    app.liveH = await app.load('live/h', 5000);
     const lh = app.liveH;
     if (!arg && lh && (lh.status === 'pre' || lh.status === 'live')) return liveView(app, lh);
     if (arg) return report(app, arg);
